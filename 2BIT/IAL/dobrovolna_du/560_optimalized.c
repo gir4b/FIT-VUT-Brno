@@ -13,72 +13,88 @@
 #endif
 
 #ifndef HASH_SIZE
-#define HASH_SIZE 2000003 // prvočíslo ~2 * MAX_N pre málo kolízií
+#define HASH_SIZE (4 * MAX_N + 3)
 #endif
 
-typedef struct {
+typedef struct
+{
     long long key;
-    long long count;
+    int count;
     bool used;
-} HashEntry;
+} HtableItem;
 
-int array[MAX_N];
-HashEntry hash_table[HASH_SIZE];
+HtableItem hashtable[HASH_SIZE];
 
-static inline int hash_func(long long key) {
-    long long h = key % HASH_SIZE;
-    if (h < 0) h += HASH_SIZE; // ošetrenie záporných kľúčov v C
-    return (int)h;
+static unsigned long sdbm(long long value)
+{
+    unsigned long hash = 0;
+    unsigned long long v = (unsigned long long)value;
+
+    for (unsigned int i = 0; i < sizeof(v); i++)
+    {
+        unsigned char c = v % 256;
+        hash = c + hash * 65599;
+        v = v / 256;
+    }
+
+    return hash;
 }
 
-static void hash_add(long long key, long long delta) {
-    int idx = hash_func(key);
-    while (hash_table[idx].used && hash_table[idx].key != key) {
-        idx++;
-        if (idx == HASH_SIZE) idx = 0;
-    }
-    if (!hash_table[idx].used) {
-        hash_table[idx].used = true;
-        hash_table[idx].key = key;
-        hash_table[idx].count = delta;
-    } else {
-        hash_table[idx].count += delta;
-    }
-}
-
-static long long hash_get(long long key) {
-    int idx = hash_func(key);
-    while (hash_table[idx].used) {
-        if (hash_table[idx].key == key) {
-            return hash_table[idx].count;
+static void htable_add(long long key, int value)
+{
+    unsigned long pos = sdbm(key) % HASH_SIZE;
+    while (hashtable[pos].used == 1)
+    {
+        if (hashtable[pos].key == key)
+        {
+            hashtable[pos].count += 1;
+            return;
         }
-        idx++;
-        if (idx == HASH_SIZE) idx = 0;
+        pos = (pos + 1) % HASH_SIZE;
     }
+
+    hashtable[pos].used = true;
+    hashtable[pos].key = key;
+    hashtable[pos].count = value;
+}
+
+static int htable_get(long long key)
+{
+    size_t pos = sdbm(key) % HASH_SIZE;
+
+    while (hashtable[pos].used)
+    {
+        if (hashtable[pos].key == key)
+        {
+            return hashtable[pos].count;
+        }
+        pos = (pos + 1) % HASH_SIZE;
+    }
+
     return 0;
 }
 
-int main(void) {
+int main(void)
+{
     int k;
-    if (scanf("%d", &k) != 1) {
+    if (scanf("%d", &k) != 1)
+    {
         return 1;
-    }
-
-    int n = 0;
-    while (n < MAX_N && scanf("%d", &array[n]) == 1) {
-        n++;
     }
 
     long long count = 0;
     long long prefix_sum = 0;
 
-    // prázdny prefix má súčet 0 s výskytom 1
-    hash_add(0, 1);
+    htable_add(0, 1);
 
-    for (int i = 0; i < n; i++) {
-        prefix_sum += array[i];
-        count += hash_get(prefix_sum - k);
-        hash_add(prefix_sum, 1);
+    int x;
+    int n = 0;
+    while (n < MAX_N && scanf("%d", &x) == 1)
+    {
+        prefix_sum += x;
+        count += htable_get(prefix_sum - k);
+        htable_add(prefix_sum, 1);
+        n++;
     }
 
     printf("%lld\n", count);

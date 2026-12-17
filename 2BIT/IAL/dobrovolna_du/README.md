@@ -1,4 +1,4 @@
-### Spustenie porovnania programov
+### Spustenie programov
 
 ```bash
 chmod +x run.sh

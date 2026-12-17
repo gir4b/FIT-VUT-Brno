@@ -3,12 +3,12 @@
 #Vytvorené pomocou Gemini AI s promptom:
 # Vytvor testovací súbor test.sh a sadu .in a .out súborov na testovanie leetcode zadania číslo 560. 
 # Program 560_unoptimalized.c a 560_optimalized.c na stdin zoberie číslo k a následne n čísel individuálne
-# na novom riadku, ktoré bude brrať ako prvky nums. Pri kompilácií použi prepínač -DMAX_N=10000. 
+# na novom riadku, ktoré bude brať ako prvky nums. Pri kompilácií použi prepínač -DMAX_N=10000. 
 # 
 
 # Kompilácia (použijeme dostatočné MAX_N pre testy)
 gcc -O2 -Wall -Wextra -DMAX_N=10000 560_unoptimalized.c -o 560_unoptimalized || exit 1
-gcc -O2 -Wall -Wextra -DMAX_N=10000 -DHASH_SIZE=20011 560_optimalized.c -o 560_optimalized || exit 1
+gcc -O2 -Wall -Wextra -DMAX_N=10000 560_optimalized.c -o 560_optimalized || exit 1
 
 pass=0
 fail=0
